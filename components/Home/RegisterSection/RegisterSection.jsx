@@ -42,16 +42,9 @@ const initialForm = {
 
 export default function RegisterSection() {
   const [form, setForm] = useState(initialForm);
-
   const [captcha, setCaptcha] = useState("");
-
   const [errors, setErrors] = useState({});
-
-  const [status, setStatus] = useState({
-    type: "",
-    message: "",
-  });
-
+  const [status, setStatus] = useState({ type: "", message: "" });
   const [loading, setLoading] = useState(false);
 
   // Generate CAPTCHA after component mounts
@@ -62,31 +55,15 @@ export default function RegisterSection() {
   // Handle input changes
   const handleChange = (e) => {
     const { name, value } = e.target;
-
-    setForm((prev) => ({
-      ...prev,
-      [name]: value,
-    }));
-
-    setErrors((prev) => ({
-      ...prev,
-      [name]: "",
-    }));
+    setForm((prev) => ({ ...prev, [name]: value }));
+    setErrors((prev) => ({ ...prev, [name]: "" }));
   };
 
   // Refresh CAPTCHA
   const refreshCaptcha = () => {
     setCaptcha(makeCaptcha());
-
-    setForm((prev) => ({
-      ...prev,
-      captchaInput: "",
-    }));
-
-    setErrors((prev) => ({
-      ...prev,
-      captchaInput: "",
-    }));
+    setForm((prev) => ({ ...prev, captchaInput: "" }));
+    setErrors((prev) => ({ ...prev, captchaInput: "" }));
   };
 
   // Form validation
@@ -96,23 +73,18 @@ export default function RegisterSection() {
     if (!form.fullName.trim()) {
       e.fullName = "Please enter the candidate name";
     }
-
     if (!/^[6-9]\d{9}$/.test(form.mobile)) {
       e.mobile = "Enter a valid 10-digit mobile number";
     }
-
     if (form.whatsapp && !/^[6-9]\d{9}$/.test(form.whatsapp)) {
       e.whatsapp = "Enter a valid 10-digit number";
     }
-
     if (form.email && !/^\S+@\S+\.\S+$/.test(form.email)) {
       e.email = "Enter a valid email address";
     }
-
     if (form.fatherMobile && !/^[6-9]\d{9}$/.test(form.fatherMobile)) {
       e.fatherMobile = "Enter a valid 10-digit number";
     }
-
     if (!captcha || form.captchaInput !== captcha) {
       e.captchaInput = "Security code is incorrect";
     }
@@ -125,29 +97,17 @@ export default function RegisterSection() {
     ev.preventDefault();
 
     const found = validate();
-
     setErrors(found);
-
-    if (Object.keys(found).length > 0) {
-      return;
-    }
+    if (Object.keys(found).length > 0) return;
 
     setLoading(true);
-
-    setStatus({
-      type: "",
-      message: "",
-    });
+    setStatus({ type: "", message: "" });
 
     try {
-      // ASP.NET Core API endpoint
-      const res = await fetch("/api/enquiry", {
+      // Next.js API endpoint
+      const res = await fetch("/api/enquiries", {
         method: "POST",
-
-        headers: {
-          "Content-Type": "application/json",
-        },
-
+        headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           fullName: form.fullName,
           mobile: form.mobile,
@@ -160,21 +120,19 @@ export default function RegisterSection() {
       });
 
       if (!res.ok) {
-        throw new Error("Request failed");
+        const result = await res.json().catch(() => ({}));
+        throw new Error(result.message || `Error ${res.status}`);
       }
 
-      // Success
       setStatus({
         type: "success",
         message: "Thank you! We will contact you soon.",
       });
-
       setForm(initialForm);
-
       setCaptcha(makeCaptcha());
-
       setErrors({});
     } catch (error) {
+      console.error(error);
       setStatus({
         type: "error",
         message: "Something went wrong. Please try again.",
@@ -186,10 +144,7 @@ export default function RegisterSection() {
 
   return (
     <section className="register-section">
-      {/* =================================
-                FULL WIDTH HERO IMAGE
-            ================================= */}
-
+      {/* Full width hero image */}
       <div className="register-image">
         <Image
           src="/images/bg5.webp"
@@ -200,18 +155,13 @@ export default function RegisterSection() {
           className="register-img"
         />
 
-        {/* Image overlay */}
         <div className="register-image-shade"></div>
 
-        {/* Hero content */}
         <div className="register-image-content">
           <span className="register-badge">Admissions Open</span>
-
           <h1>Start Your Journey at TEMPL Group</h1>
-
           <p>Academic Session 2027-28</p>
 
-          {/* Highlights */}
           <ul className="register-highlights">
             {HIGHLIGHTS.map((item) => (
               <li key={item}>
@@ -223,43 +173,31 @@ export default function RegisterSection() {
         </div>
       </div>
 
-      {/* =================================
-                REGISTRATION FORM SECTION
-            ================================= */}
-
+      {/* Registration form */}
       <div className="register-form-wrap">
         <div className="register-card">
-          {/* Form heading */}
           <div className="register-head">
             <span className="register-eyebrow">ADMISSION ENQUIRY</span>
-
             <h2 className="register-title">Register Now</h2>
-
             <p className="register-sub">
               Fill in the details below and our admission team will contact you
-              shortly. Fields marked <span className="req">*</span>
-              are required.
+              shortly. Fields marked <span className="req">*</span> are required.
             </p>
           </div>
 
           <form className="register-form" onSubmit={handleSubmit} noValidate>
-            {/* =================================
-                            CANDIDATE DETAILS
-                        ================================= */}
-
+            {/* Candidate details */}
             <div className="register-group">
               <h4 className="register-group-title">
                 <span>01</span>
                 Candidate Details
               </h4>
 
-              {/* Candidate Name */}
               <div className="register-field">
                 <label htmlFor="fullName">
                   Candidate Full Name
                   <span className="req">*</span>
                 </label>
-
                 <input
                   id="fullName"
                   name="fullName"
@@ -270,20 +208,17 @@ export default function RegisterSection() {
                   onChange={handleChange}
                   className={errors.fullName ? "has-error" : ""}
                 />
-
                 {errors.fullName && (
                   <small className="err">{errors.fullName}</small>
                 )}
               </div>
 
-              {/* Mobile and WhatsApp */}
               <div className="register-row">
                 <div className="register-field">
                   <label htmlFor="mobile">
                     Mobile Number
                     <span className="req">*</span>
                   </label>
-
                   <input
                     id="mobile"
                     name="mobile"
@@ -296,7 +231,6 @@ export default function RegisterSection() {
                     onChange={handleChange}
                     className={errors.mobile ? "has-error" : ""}
                   />
-
                   {errors.mobile && (
                     <small className="err">{errors.mobile}</small>
                   )}
@@ -304,7 +238,6 @@ export default function RegisterSection() {
 
                 <div className="register-field">
                   <label htmlFor="whatsapp">WhatsApp Mobile Number</label>
-
                   <input
                     id="whatsapp"
                     name="whatsapp"
@@ -316,17 +249,14 @@ export default function RegisterSection() {
                     onChange={handleChange}
                     className={errors.whatsapp ? "has-error" : ""}
                   />
-
                   {errors.whatsapp && (
                     <small className="err">{errors.whatsapp}</small>
                   )}
                 </div>
               </div>
 
-              {/* Email */}
               <div className="register-field">
                 <label htmlFor="email">Email Address</label>
-
                 <input
                   id="email"
                   name="email"
@@ -337,15 +267,11 @@ export default function RegisterSection() {
                   onChange={handleChange}
                   className={errors.email ? "has-error" : ""}
                 />
-
                 {errors.email && <small className="err">{errors.email}</small>}
               </div>
             </div>
 
-            {/* =================================
-                            PARENT DETAILS
-                        ================================= */}
-
+            {/* Parent details */}
             <div className="register-group">
               <h4 className="register-group-title">
                 <span>02</span>
@@ -353,10 +279,8 @@ export default function RegisterSection() {
               </h4>
 
               <div className="register-row">
-                {/* Father Name */}
                 <div className="register-field">
-                  <label htmlFor="fatherName">Father's Name</label>
-
+                  <label htmlFor="fatherName">Father&apos;s Name</label>
                   <input
                     id="fatherName"
                     name="fatherName"
@@ -367,10 +291,10 @@ export default function RegisterSection() {
                   />
                 </div>
 
-                {/* Father Mobile */}
                 <div className="register-field">
-                  <label htmlFor="fatherMobile">Father's Mobile Number</label>
-
+                  <label htmlFor="fatherMobile">
+                    Father&apos;s Mobile Number
+                  </label>
                   <input
                     id="fatherMobile"
                     name="fatherMobile"
@@ -382,7 +306,6 @@ export default function RegisterSection() {
                     onChange={handleChange}
                     className={errors.fatherMobile ? "has-error" : ""}
                   />
-
                   {errors.fatherMobile && (
                     <small className="err">{errors.fatherMobile}</small>
                   )}
@@ -390,20 +313,15 @@ export default function RegisterSection() {
               </div>
             </div>
 
-            {/* =================================
-                            COURSE & VERIFICATION
-                        ================================= */}
-
+            {/* Course and verification */}
             <div className="register-group">
               <h4 className="register-group-title">
                 <span>03</span>
-                Course & Verification
+                Course &amp; Verification
               </h4>
 
-              {/* Course Selection */}
               <div className="register-field">
                 <label htmlFor="course">Interested Course</label>
-
                 <select
                   id="course"
                   name="course"
@@ -411,7 +329,6 @@ export default function RegisterSection() {
                   onChange={handleChange}
                 >
                   <option value="">Select a course</option>
-
                   {courses.map((c) => (
                     <option key={c} value={c}>
                       {c}
@@ -420,7 +337,6 @@ export default function RegisterSection() {
                 </select>
               </div>
 
-              {/* CAPTCHA */}
               <div className="register-field">
                 <label htmlFor="captchaInput">
                   Security Verification
@@ -435,7 +351,6 @@ export default function RegisterSection() {
                     >
                       {captcha || "••••••"}
                     </span>
-
                     <button
                       type="button"
                       className="register-captcha-refresh"
@@ -465,10 +380,6 @@ export default function RegisterSection() {
               </div>
             </div>
 
-            {/* =================================
-                            SUBMIT BUTTON
-                        ================================= */}
-
             <button
               type="submit"
               className="register-submit"
@@ -477,15 +388,11 @@ export default function RegisterSection() {
               {loading ? "Submitting..." : "Submit Admission Enquiry →"}
             </button>
 
-            {/* SUCCESS / ERROR MESSAGE */}
-
             {status.message && (
               <p role="status" className={`register-status ${status.type}`}>
                 {status.message}
               </p>
             )}
-
-            {/* PRIVACY NOTE */}
 
             <p className="register-note">
               Your details are safe with us and will only be used to contact you

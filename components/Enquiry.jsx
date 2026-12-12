@@ -124,15 +124,24 @@ export default function Enquiry() {
     e.preventDefault();
     setStatus('sending');
     try {
-      const res = await fetch('/api/enquiry', {
+      const res = await fetch('/api/enquiries', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(form),
+        body: JSON.stringify({
+          fullName: form.name,
+          mobile: form.mobile,
+          level: form.level,
+          course: form.course,
+        }),
       });
-      if (!res.ok) throw new Error('Request failed');
+      if (!res.ok) {
+        const result = await res.json().catch(() => ({}));
+        throw new Error(result.message || `Error ${res.status}`);
+      }
       setStatus('done');
       setForm(EMPTY_FORM);
-    } catch {
+    } catch (error) {
+      console.error(error);
       setStatus('error');
     }
   };

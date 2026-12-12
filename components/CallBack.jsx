@@ -1,4 +1,5 @@
 'use client';
+
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
@@ -14,7 +15,7 @@ import {
 } from '@fortawesome/free-solid-svg-icons';
 import { config } from '@fortawesome/fontawesome-svg-core';
 import '@fortawesome/fontawesome-svg-core/styles.css';
-import './CallBack.css'
+import './CallBack.css';
 
 config.autoAddCss = false;
 
@@ -76,7 +77,9 @@ export default function CallbackModal({ open, onClose }) {
 
   const handleChange = (e) => {
     const { name, value } = e.target;
-    const cleaned = name === 'mobile' ? value.replace(/\D/g, '').slice(0, 10) : value;
+    const cleaned =
+      name === 'mobile' ? value.replace(/\D/g, '').slice(0, 10) : value;
+
     setForm((prev) => ({
       ...prev,
       [name]: cleaned,
@@ -88,7 +91,9 @@ export default function CallbackModal({ open, onClose }) {
   const validate = () => {
     const err = {};
     if (!form.name.trim()) err.name = 'Please enter your name';
-    if (!/^[6-9]\d{9}$/.test(form.mobile)) err.mobile = 'Enter a valid 10-digit mobile number';
+    if (!/^[6-9]\d{9}$/.test(form.mobile)) {
+      err.mobile = 'Enter a valid 10-digit mobile number';
+    }
     if (!form.course) err.course = 'Please choose a course';
     return err;
   };
@@ -101,16 +106,26 @@ export default function CallbackModal({ open, onClose }) {
 
     setStatus('sending');
     try {
-      const res = await fetch('/api/enquiry', {
+      const res = await fetch('/api/enquiries', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(form),
+        body: JSON.stringify({
+          fullName: form.name,
+          mobile: form.mobile,
+          level: form.level,
+          course: form.course,
+        }),
       });
-      if (!res.ok) throw new Error('Request failed');
+
+      if (!res.ok) {
+        const result = await res.json().catch(() => ({}));
+        throw new Error(result.message || `Error ${res.status}`);
+      }
 
       setStatus('done');
       closeTimer.current = setTimeout(close, 2500);
-    } catch {
+    } catch (error) {
+      console.error(error);
       setStatus('error');
     }
   };

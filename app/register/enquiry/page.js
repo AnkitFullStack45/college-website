@@ -25,11 +25,6 @@ const INITIAL_FORM = {
     course: "",
 };
 
-// Change this to your ASP.NET Core API endpoint when it is ready
-const API_URL = process.env.NEXT_PUBLIC_API_URL
-    ? `${process.env.NEXT_PUBLIC_API_URL}/api/enquiry`
-    : "";
-
 export default function EnquiryPage() {
     const [form, setForm] = useState(INITIAL_FORM);
     const [errors, setErrors] = useState({});
@@ -88,23 +83,21 @@ export default function EnquiryPage() {
         setStatus("submitting");
 
         try {
-            if (API_URL) {
-                const response = await fetch(API_URL, {
-                    method: "POST",
-                    headers: { "Content-Type": "application/json" },
-                    body: JSON.stringify(form),
-                });
+            const response = await fetch("/api/enquiries", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify(form),
+            });
 
-                if (!response.ok) throw new Error("Request failed");
-            } else {
-                // No API connected yet: simulate a successful submit
-                await new Promise((resolve) => setTimeout(resolve, 800));
-                console.log("Enquiry submitted:", form);
+            if (!response.ok) {
+                const result = await response.json().catch(() => ({}));
+                throw new Error(result.message || `Error ${response.status}`);
             }
 
             setStatus("success");
             setForm(INITIAL_FORM);
         } catch (error) {
+            console.error(error);
             setStatus("error");
         }
     };
@@ -154,9 +147,7 @@ export default function EnquiryPage() {
                                 placeholder="Enter candidate full name"
                                 autoComplete="name"
                             />
-                            {errors.fullName && (
-                                <small>{errors.fullName}</small>
-                            )}
+                            {errors.fullName && <small>{errors.fullName}</small>}
                         </div>
 
                         <div className="enquiry-field">
